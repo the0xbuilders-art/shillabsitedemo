@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SHILLAB — AI Shill Composer</title>
+  <meta name="description" content="Generate hype posts safely. Clean copy, anti-spam, long-term vision messaging." />
+  <style>
+    :root {
+      --bg-main: #0b0b0d;
+      --bg-card: #111115;
+      --border-card: #2a2a33;
+      --text-main: #f8f8fa;
+      --text-dim: #9b9ba6;
+      --accent: #facc15; /* žltá */
+      --error: #ff6666;
+      --ok: #9eff9e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      padding: 2rem 1rem 4rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 800px;
+      line-height: 1.4;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.4rem, 1vw + 1rem, 1.6rem);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .subhead {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      max-width: 700px;
+    }
+
+    .bullets {
+      margin-top: 1rem;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    .bullets div {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .bullets div span.emoji {
+      font-size: 0.9rem;
+      line-height: 1.3rem;
+    }
+
+    /* CARD (demo box) */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 1.25rem 1rem 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .card small {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    textarea,
+    select,
+    button,
+    input[type="checkbox"] {
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 6rem;
+      background-color: #000;
+      color: var(--text-main);
+      border: 1px solid var(--border-card);
+      border-radius: 4px;
+      padding: 0.75rem;
+      line-height: 1.4;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgb(250 204 21 / 20%);
+    }
+
+    .row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    select {
+      background-color: #000;
+      color: var(--text-main);
+      border: 1px solid var(--border-card);
+      border-radius: 4px;
+      padding: 0.6rem 0.75rem;
+      min-width: 200px;
+    }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .checkbox-wrap input {
+      transform: scale(1.2);
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    button.generate-btn {
+      background-color: var(--accent);
+      border: none;
+      border-radius: 4px;
+      color: #000;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.6rem 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 2px 8px rgb(250 204 21 / 30%);
+    }
+
+    button.generate-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* output box */
+    .output-box {
+      background-color: #000;
+      border: 1px solid var(--border-card);
+      border-radius: 4px;
+      min-height: 6rem;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      padding: 0.75rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      min-height: 1rem;
+      color: var(--text-dim);
+    }
+
+    .status-ok {
+      color: var(--ok);
+    }
+
+    .status-error {
+      color: var(--error);
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    footer strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .footer-links {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+
+    <header>
+      <div class="eyebrow">The Lab for Shillers</div>
+      <h1>SHILLAB — generate hype without getting banned</h1>
+      <p class="subhead">
+        We build tools that help people promote tokens, products and communities — without sounding like a scam.
+        AI post generator, anti-spam safety filter, campaign tracking and team workflows — in one place.
+      </p>
+
+      <div class="bullets">
+        <div><span class="emoji">🛡️</span><span>Anti-spam by design</span></div>
+        <div><span class="emoji">👥</span><span>For teams & communities</span></div>
+        <div><span class="emoji">📣</span><span>Ship everywhere: X / Telegram / Discord / Reddit</span></div>
+      </div>
+    </header>
+
+    <!-- DEMO CARD -->
+    <section class="card">
+      <h2>AI Shill Composer (live demo)</h2>
+      <small>
+        Tell the tool what you want to hype, pick a tone and click Generate.  
+        This public demo calls our serverless function.  
+        If the backend is live, you’ll get AI output. If not, you’ll get safe fallback text.
+      </small>
+
+      <!-- Brief / prompt -->
+      <label for="briefInput">Brief / prompt</label>
+      <textarea id="briefInput" placeholder="Announce utility for $LAB token. Make it sound pro, not cringe hype. Mention real product and long-term vision."></textarea>
+
+      <!-- Tone row -->
+      <div class="row-inline">
+        <div style="flex-grow:1; min-width:200px;">
+          <label for="toneSelect">Tone / style</label>
+          <select id="toneSelect">
+            <option value="clean hype">Clean hype</option>
+            <option value="high-energy meme">High-energy / meme</option>
+            <option value="corporate safe">Safe / corporate-ish</option>
+            <option value="bulletproof facts only">Bulletproof facts only</option>
+          </select>
+        </div>
+
+        <div class="checkbox-wrap">
+          <input type="checkbox" id="hashtagsCheck" checked />
+          <label for="hashtagsCheck" style="margin:0;">Include hashtags</label>
+        </div>
+      </div>
+
+      <!-- Button -->
+      <button id="generateBtn" class="generate-btn">
+        <span>⚡</span>
+        <span>Generate post</span>
+      </button>
+
+      <!-- Output -->
+      <div id="resultBox" class="output-box" style="margin-top:1rem;">
+        <!-- generated text will show here -->
+      </div>
+
+      <!-- Status line -->
+      <div id="statusMsg" class="status-msg"></div>
+    </section>
+
+    <footer>
+      <div><strong>What we're building next</strong></div>
+      <div class="bullets" style="margin-top:0.75rem; font-size:0.8rem;">
+        <div><span class="emoji">🤖</span><span>AI Composer for teams (batch replies for X / TG / Reddit)</span></div>
+        <div><span class="emoji">📊</span><span>Performance dashboard (which shill actually moved the community?)</span></div>
+        <div><span class="emoji">🛡️</span><span>Anti-spam guard: remove obvious scammy wording</span></div>
+        <div><span class="emoji">🔗</span><span>Custom integrations for your bot, your campaign tracker, your KPIs</span></div>
+      </div>
+
+      <div class="footer-links">
+        © 2025 SHILLAB. All rights reserved.  
+        Built for teams & communities. Anti-spam by design.
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function(){
+      // 1. URL tvojho backendu na Verceli
+      const API_URL = "https://shillab-api1.vercel.app/api/generate-shill";
+
+      // 2. Nachytáme si DOM elementy
+      const briefInput      = document.getElementById("briefInput");
+      const toneSelect      = document.getElementById("toneSelect");
+      const hashtagsCheck   = document.getElementById("hashtagsCheck");
+      const generateBtn     = document.getElementById("generateBtn");
+      const resultBox       = document.getElementById("resultBox");
+      const statusMsg       = document.getElementById("statusMsg");
+
+      // 3. Funkcia na odoslanie požiadavky
+      async function generatePost() {
+        const brief = briefInput.value.trim();
+        const tone = toneSelect.value;
+        const includeHashtags = hashtagsCheck.checked;
+
+        // Validácia - ak user nedal brief
+        if (!brief) {
+          statusMsg.className = "status-msg status-error";
+          statusMsg.textContent = "Please enter a brief first.";
+          return;
+        }
+
+        // Reset UI pred requestom
+        statusMsg.className = "status-msg";
+        statusMsg.style.color = "";
+        statusMsg.textContent = "Generating… please wait.";
+        resultBox.textContent = "";
+
+        try {
+          // 4. Zavoláme tvoje API
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              brief,
+              tone,
+              includeHashtags
+            })
+          });
+
+          const data = await res.json();
+
+          // 5. Vyhodnotenie odpovede
+          if (res.ok && data.text) {
+            // success
+            resultBox.style.color = "#fff";
+            resultBox.textContent = data.text;
+            statusMsg.className = "status-msg status-ok";
+            statusMsg.textContent = "Done.";
+          } else {
+            // backend odpovedal, ale nie s .text
+            resultBox.style.color = "#ff6666";
+            resultBox.textContent = data.error || "Something went wrong.";
+            statusMsg.className = "status-msg status-error";
+            statusMsg.textContent = "Error generating.";
+          }
+
+        } catch (err) {
+          console.error(err);
+          // totálny fail (sieť, CORS, atď.)
+          resultBox.style.color = "#ff6666";
+          resultBox.textContent = "Network / server error.";
+          statusMsg.className = "status-msg status-error";
+          statusMsg.textContent = "Error talking to API.";
+        }
+      }
+
+      // 6. Pripojíme click handler
+      generateBtn.addEventListener("click", generatePost);
+    })();
+  </script>
+
+</body>
+</html>
